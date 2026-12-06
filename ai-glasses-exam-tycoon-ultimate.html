@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 안경 시험 타이쿤 Ultimate</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --card: #ffffff;
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --accent: #f59e0b;
+    --danger: #ef4444;
+    --success: #10b981;
+    --purple: #8b5cf6;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+  }
+
+  body {
+    background: #e2e8f0;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+    background: #f8fafc;
+    min-height: 100vh;
+    padding-bottom: 86px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.08);
+    position: relative;
+  }
+
+  /* 상단 고정 헤더 */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .game-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .icon-btn {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .icon-btn:hover { background: #e2e8f0; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat-card {
+    background: #f1f5f9;
+    padding: 8px 12px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+  .stat-val { font-size: 0.98rem; font-weight: 800; }
+  .money { color: var(--success); }
+  .fame { color: var(--accent); }
+
+  /* 방송 출연 배너 */
+  .tv-banner {
+    display: none;
+    margin: 12px 16px 0;
+    background: linear-gradient(135deg, #dc2626, #9333ea);
+    color: white;
+    padding: 14px 16px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.25);
+    animation: pulseGlow 1.4s infinite alternate;
+  }
+
+  .tv-banner.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+  @keyframes pulseGlow {
+    from { transform: scale(1); }
+    to { transform: scale(1.015); }
+  }
+
+  /* 메인 컨텐츠 */
+  main {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .card-title { font-size: 1.02rem; font-weight: 800; }
+  .card-sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+  /* 시험장 UI */
+  .exam-box {
+    background: linear-gradient(145deg, #0f172a, #1e293b);
+    color: white;
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .exam-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-bottom: 8px;
+  }
+
+  .exam-q {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #38bdf8;
+    min-height: 28px;
+    margin-bottom: 12px;
+  }
+
+  .prog-track {
+    width: 100%;
+    height: 14px;
+    background: #334155;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .prog-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #10b981);
+    transition: width 0.08s linear;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 11px;
+    padding: 12px 16px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.08s, opacity 0.15s;
+    width: 100%;
+  }
+
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-solve { background: linear-gradient(135deg, #10b981, #059669); color: white; font-size: 1.02rem; }
+  .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 8px; width: auto; }
+  .btn-purple { background: var(--purple); color: white; }
+  .btn-amber { background: var(--accent); color: white; }
+  .btn-dark { background: #334155; color: white; }
+  .btn-danger { background: var(--danger); color: white; }
+
+  .auto-row {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* 리스트 아이템 */
+  .list { display: flex; flex-direction: column; gap: 9px; }
+
+  .item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .item-info { flex: 1; }
+  .item-title { font-size: 0.92rem; font-weight: 800; margin-bottom: 3px; }
+  .item-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+  .item-stat { font-size: 0.76rem; font-weight: 700; color: var(--primary-dark); margin-top: 4px; }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .badge-hot { background: #fef3c7; color: #b45309; }
+
+  /* 하단 미니 알림창 (상단 돈 표시줄 가리지 않음) */
+  .mini-toast {
+    position: fixed;
+    bottom: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(15, 23, 42, 0.92);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 400;
+    white-space: nowrap;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mini-toast.active {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 하단 빠른 이동 네비게이션 */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 560px;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px;
+    z-index: 150;
+  }
+
+  .nav-tab {
+    background: none;
+    border: none;
+    padding: 7px 4px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 8px;
+  }
+
+  .nav-tab:hover { background: #f1f5f9; color: var(--primary-dark); }
+
+  /* 모달 공통 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(4px);
+    z-index: 900;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+  }
+
+  .overlay.active { display: flex; }
+
+  .modal {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 20px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    animation: popIn 0.2s ease;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .timer-track {
+    width: 100%;
+    height: 12px;
+    background: #fee2e2;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 14px 0;
+  }
+
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--danger);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .hide-spot {
+    padding: 13px 8px;
+    border-radius: 11px;
+    border: 2px solid var(--border);
+    background: #f8fafc;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .hide-spot.target {
+    border-color: var(--danger);
+    background: #fef2f2;
+    color: var(--danger);
+    animation: shake 0.35s infinite;
+  }
+
+  .tv-choice {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tv-choice:hover { background: #eff6ff; border-color: var(--primary); }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .screen-shake { animation: shake 0.35s ease; }
+
+  /* 파티클 & 플로팅 텍스트 */
+  .particle {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .float-txt {
+    position: fixed;
+    font-weight: 900;
+    font-size: 0.95rem;
+    pointer-events: none;
+    z-index: 999;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.25);
+    animation: floatUp 0.85s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-42px) scale(1.15); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="appRoot">
+  <header>
+    <div class="header-top">
+      <div class="title-wrap">
+        <span class="game-title">👓 AI 안경 시험 타이쿤</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <span class="badge" id="equippedLabel">구형 뿔테 AI</span>
+        <button class="icon-btn" onclick="openSettings()">⚙️ 설정</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">보유 자금</span>
+        <span class="stat-val money" id="moneyText">₩3,000</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">수험 명성</span>
+        <span class="stat-val fame" id="fameText">★ 0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 언론/방송 출연 긴급 제의 배너 -->
+  <div class="tv-banner" id="tvBanner">
+    <div>
+      <div style="font-weight:900; font-size:0.92rem;">📺 방송국 생방송 인터뷰 제의 도착!</div>
+      <div style="font-size:0.76rem; opacity:0.9;">성공 시 +100만원 & ★10,000 (AI 들키면 초기화)</div>
+    </div>
+    <button class="btn btn-sm" style="background:white; color:#dc2626;" onclick="openTvEvent()">출연하기</button>
+  </div>
+
+  <main>
+    <!-- 1. 시험장 -->
+    <section class="card" id="sec-exam">
+      <div class="card-head">
+        <span class="card-title">📝 실시간 AI 시험장</span>
+        <span class="card-sub" id="rewardPreview">합격 보상: ₩4,000</span>
+      </div>
+
+      <div class="exam-box">
+        <div class="exam-meta">
+          <span id="examStageName">난이도: 1단계 (기초 모의고사)</span>
+          <span id="examPctText">0%</span>
+        </div>
+        <div class="exam-q" id="examQuestion">시험 응시 버튼을 눌러 시작하세요</div>
+        <div class="prog-track">
+          <div class="prog-bar" id="examBar"></div>
+        </div>
+        <button class="btn btn-primary" id="examActionBtn" onclick="handleExamClick(event)">
+          🚀 AI 안경으로 시험 응시하기
+        </button>
+      </div>
+
+      <div class="auto-row">
+        <div>
+          <div style="font-size:0.86rem; font-weight:800;">🤖 AI 오토 스캔 모듈</div>
+          <div style="font-size:0.74rem; color:var(--muted);" id="autoDesc">자동으로 시험을 시작하고 문제를 풉니다</div>
+        </div>
+        <div id="autoBtnArea"></div>
+      </div>
+    </section>
+
+    <!-- 2. AI 안경 상점 (8종) -->
+    <section class="card" id="sec-glasses">
+      <div class="card-head">
+        <span class="card-title">🕶️ 최첨단 AI 안경 (8종)</span>
+        <span class="card-sub">보상 배율 & 은신력 강화</span>
+      </div>
+      <div class="list" id="glassesList"></div>
+    </section>
+
+    <!-- 3. 건물 & 출판 인프라 (6종) -->
+    <section class="card" id="sec-buildings">
+      <div class="card-head">
+        <span class="card-title">🏢 교육·출판 제국 건물 (6종)</span>
+        <span class="card-sub">패시브 수익 & 판매량 보너스</span>
+      </div>
+      <div class="list" id="buildingsList"></div>
+    </section>
+
+    <!-- 4. 수험 비법서 출판소 (18종) -->
+    <section class="card" id="sec-books">
+      <div class="card-head">
+        <span class="card-title">📚 수험 비법서 출판소 (18종)</span>
+        <span class="card-sub">재고 쌓아두면 자동 베스트셀러 판매</span>
+      </div>
+      <div class="list" id="booksList"></div>
+    </section>
+  </main>
+
+  <div class="mini-toast" id="miniToast"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-tab" onclick="goSec('sec-exam')">📝 시험장</button>
+    <button class="nav-tab" onclick="goSec('sec-glasses')">🕶️ AI 안경</button>
+    <button class="nav-tab" onclick="goSec('sec-buildings')">🏢 건물매입</button>
+    <button class="nav-tab" onclick="goSec('sec-books')">📚 비법서</button>
+  </nav>
+</div>
+
+<!-- 불시 검사 모달 -->
+<div class="overlay" id="inspectOverlay">
+  <div class="modal" style="border:3px solid var(--danger);">
+    <div style="font-size:2.6rem;">🚨</div>
+    <h3 style="color:var(--danger); font-size:1.2rem; margin:6px 0;">감독관 불시 검사 접근!</h3>
+    <p style="font-size:0.84rem; color:var(--muted);">제한 시간 내에 강조된 곳에 AI 안경을 숨기세요!</p>
+    <div class="timer-track"><div class="timer-fill" id="inspectBar"></div></div>
+    <div class="grid-2" id="hideSpotsGrid"></div>
+  </div>
+</div>
+
+<!-- 언론/방송 인터뷰 모달 -->
+<div class="overlay" id="tvOverlay">
+  <div class="modal" style="border:3px solid var(--purple);">
+    <div style="font-size:2.4rem;">📺</div>
+    <h3 style="color:var(--purple); font-size:1.15rem; margin:6px 0;">생방송 전국 1등 인터뷰</h3>
+    <p id="tvQuestionText" style="font-size:0.88rem; font-weight:700; margin:12px 0; line-height:1.45;"></p>
+    <div id="tvChoicesBox"></div>
+    <button class="btn btn-sm btn-dark" style="margin-top:6px;" onclick="closeTvEvent()">이번엔 정중히 거절하기</button>
+  </div>
+</div>
+
+<!-- 설정 및 초기화 모달 -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal">
+    <h3 style="font-size:1.15rem; margin-bottom:14px;">⚙️ 게임 설정 및 데이터</h3>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primary" id="soundToggleBtn" onclick="toggleSound()">🔊 효과음: 켜짐</button>
+      <button class="btn btn-dark" onclick="saveGame(true)">💾 수동 저장하기</button>
+      <button class="btn btn-danger" onclick="hardReset()">🗑️ 전체 데이터 초기화</button>
+      <button class="btn" style="background:#e2e8f0;" onclick="closeSettings()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SAVE_KEY = "ai_glasses_exam_tycoon_save_v4";
+
+  // 사운드 엔진 (Web Audio API)
+  const AudioSys = {
+    ctx: null,
+    enabled: true,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    },
+    play(type) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      if (type === "click") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.06);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now); osc.stop(now + 0.06);
+      } else if (type === "coin") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1174, now + 0.07);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now); osc.stop(now + 0.22);
+      } else if (type === "win") {
+        osc.type = "triangle";
+        [523, 659, 784, 1046].forEach((f, i) => {
+          osc.frequency.setValueAtTime(f, now + i * 0.07);
+        });
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.start(now); osc.stop(now + 0.38);
+      } else if (type === "alarm") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(320, now + 0.12);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.start(now); osc.stop(now + 0.26);
+      }
+    }
+  };
+
+  // 이펙트 시스템
+  function spawnFX(x, y, text, color = "#10b981") {
+    if (text) {
+      const el = document.createElement("div");
+      el.className = "float-txt";
+      el.textContent = text;
+      el.style.left = (x - 20) + "px";
+      el.style.top = (y - 15) + "px";
+      el.style.color = color;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 850);
+    }
+    const colors = ["#38bdf8", "#10b981", "#f59e0b", "#a855f7"];
+    for (let i = 0; i < 8; i++) {
+      const p = document.createElement("div");
+      p.className = "particle";
+      p.style.background = colors[i % colors.length];
+      p.style.left = x + "px";
+      p.style.top = y + "px";
+      document.body.appendChild(p);
+      const angle = (Math.PI * 2 * i) / 8;
+      const dist = 26 + Math.random() * 24;
+      p.animate([
+        { transform: "translate(0,0) scale(1)", opacity: 1 },
+        { transform: `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0)`, opacity: 0 }
+      ], { duration: 450, easing: "ease-out" }).onfinish = () => p.remove();
+    }
+  }
+
+  // 데이터 정의: AI 안경 8종
+  const GLASSES = [
+    { id: 0, name: "구형 뿔테 AI", price: 0, mult: 1.0, clickPower: 14, stealth: 0.0, desc: "기본 객관식 스캔 렌즈." },
+    { id: 1, name: "슬림 메탈 스마트글래스", price: 18000, mult: 1.7, clickPower: 17, stealth: 0.3, desc: "일반 안경과 구분이 어려운 얇은 프레임." },
+    { id: 2, name: "블루라이트 위장 프로", price: 75000, mult: 3.0, clickPower: 20, stealth: 0.6, desc: "렌즈 빛 반사를 99% 차단합니다." },
+    { id: 3, name: "홍채 투사 나노 렌즈", price: 320000, mult: 5.5, clickPower: 24, stealth: 0.9, desc: "눈동자에 직접 정답을 띄우는 초소형 렌즈." },
+    { id: 4, name: "시냅스 뇌파 동기화 안경", price: 1200000, mult: 10.5, clickPower: 28, stealth: 1.2, desc: "문제를 보는 순간 뇌로 정답을 전송합니다." },
+    { id: 5, name: "퀀텀 투명 위장 글래스", price: 4800000, mult: 21.0, clickPower: 33, stealth: 1.5, desc: "감독관 시야에서 광학적으로 투명해집니다." },
+    { id: 6, name: "아카식 레코드 단말기", price: 18000000, mult: 45.0, clickPower: 40, stealth: 1.8, desc: "인류의 모든 시험 기출 DB와 실시간 연결." },
+    { id: 7, name: "오메가 초월자 시신경 AI", price: 75000000, mult: 100.0, clickPower: 50, stealth: 2.2, desc: "출제자의 의도까지 꿰뚫는 궁극의 AI 안경." }
+  ];
+
+  // 데이터 정의: 건물 6종
+  const BUILDINGS = [
+    { id: "bld1", name: "동네 비밀 독서실", baseCost: 45000, passive: 1200, salesBoost: 0.1, desc: "시험 족보가 거래되는 아지트. 초당 수익 & 판매량 증가." },
+    { id: "bld2", name: "1인 독립 출판사", baseCost: 180000, passive: 5500, salesBoost: 0.25, desc: "비법서 인쇄와 유통 속도를 대폭 끌어올립니다." },
+    { id: "bld3", name: "대치동 일타 학원", baseCost: 850000, passive: 28000, salesBoost: 0.5, desc: "수강생들이 비법서를 박스째로 사가기 시작합니다." },
+    { id: "bld4", name: "AI 광학 연구소", baseCost: 3600000, passive: 125000, salesBoost: 0.85, desc: "차세대 시험용 AI 알고리즘을 자체 개발합니다." },
+    { id: "bld5", name: "전국 모의고사 출제본부", baseCost: 15000000, passive: 550000, salesBoost: 1.3, desc: "사실상 대한민국 시험 트렌드를 지배합니다." },
+    { id: "bld6", name: "글로벌 에듀테크 타워", baseCost: 65000000, passive: 2400000, salesBoost: 2.0, desc: "전 세계 수험생이 당신의 비법서를 구독합니다." }
+  ];
+
+  // 데이터 정의: 비법서 18종 (현실적인 1~4만원대 가격 + 비쌀수록 한 번에 더 많이 팔리는 인기 구조)
+  const BOOKS = [
+    { id: "bk1", title: "브레인 브레이크", cost: 4000, price: 12000, fame: 4, reqFame: 0, demand: 1, desc: "뇌 한계를 부수는 초단기 10분 암기 비법서." },
+    { id: "bk2", title: "시험 잘 보는 비법: 찍기의 미학", cost: 5500, price: 15000, fame: 7, reqFame: 15, demand: 1, desc: "모르는 문제도 정답만 골라내는 확률 공식." },
+    { id: "bk3", title: "출제자의 함정 피하기", cost: 7000, price: 18000, fame: 11, reqFame: 45, demand: 2, desc: "선지 어미만 보고 오답을 소거하는 실전 기술." },
+    { id: "bk4", title: "전교 1등의 비밀 오답노트", cost: 8500, price: 20000, fame: 16, reqFame: 100, demand: 2, desc: "시험 직전 훑어보면 그대로 출제되는 요약집." },
+    { id: "bk5", title: "벼락치기 연금술사", cost: 9500, price: 20000, fame: 22, reqFame: 200, demand: 3, desc: "하룻밤 4시간을 40일 공부 효율로 바꾸는 법." },
+    { id: "bk6", title: "객관식 3초 스캐너", cost: 10500, price: 22000, fame: 30, reqFame: 360, demand: 3, desc: "지문 전체를 읽지 않고 핵심 키워드만 포착." },
+    { id: "bk7", title: "서술형 백지 탈출 매뉴얼", cost: 11500, price: 24000, fame: 40, reqFame: 600, demand: 4, desc: "채점 기준표의 핵심 단어만 찔러 부분점수 획득." },
+    { id: "bk8", title: "수면 학습의 정석", cost: 12500, price: 25000, fame: 52, reqFame: 950, demand: 5, desc: "잠들기 전 5분 복습으로 잠재의식에 각인." },
+    { id: "bk9", title: "시험장 포커페이스 심리학", cost: 13500, price: 26000, fame: 68, reqFame: 1450, demand: 6, desc: "킬러 문항 앞에서도 흔들리지 않는 멘탈 관리." },
+    { id: "bk10", title: "수학 킬러문항 역산법", cost: 14500, price: 28000, fame: 88, reqFame: 2200, demand: 7, desc: "보기를 거꾸로 대입해 30초 만에 답을 찾는 비기." },
+    { id: "bk11", title: "영어 빈칸추론 직관 독해", cost: 15500, price: 29000, fame: 115, reqFame: 3200, demand: 8, desc: "해석이 안 되어도 논리 구조로 정답을 찍는 법." },
+    { id: "bk12", title: "OMR 마킹 실수 제로 루틴", cost: 16500, price: 30000, fame: 145, reqFame: 4500, demand: 10, desc: "종 치기 1분 전까지 점수를 지켜내는 시간 배분." },
+    { id: "bk13", title: "고득점자의 시선 처리", cost: 17500, price: 32000, fame: 185, reqFame: 6300, demand: 12, desc: "시험지 여백 활용과 계산 실수 방지 노하우." },
+    { id: "bk14", title: "기출문제 패턴 해독서", cost: 18500, price: 34000, fame: 235, reqFame: 8800, demand: 15, desc: "최근 10년 기출 변형 원리를 꿰뚫는 분석서." },
+    { id: "bk15", title: "만점자의 시험 당일 루틴", cost: 19500, price: 35000, fame: 295, reqFame: 12000, demand: 18, desc: "아침 식사부터 쉬는 시간 컨디션 조절까지 완벽 정리." },
+    { id: "bk16", title: "금지된 합격의 비급서", cost: 21000, price: 38000, fame: 370, reqFame: 16500, demand: 22, desc: "입소문만으로 품절 대란을 일으킨 전설의 수험서." },
+    { id: "bk17", title: "신이 내린 찍신 강림록", cost: 22500, price: 40000, fame: 460, reqFame: 22000, demand: 27, desc: "찍어도 정답만 피해 가지 않는 기적의 실전 지침서." },
+    { id: "bk18", title: "초월자 브레인 마스터피스", cost: 25000, price: 45000, fame: 600, reqFame: 30000, demand: 35, desc: "대한민국 모든 수험생의 필독서가 된 궁극의 베스트셀러." }
+  ];
+
+  // 언론/방송 인터뷰 질문 데이터
+  const TV_INTERVIEWS = [
+    {
+      q: "MC: '어려운 킬러 문항을 단 5초 만에 푸셨는데, 비결이 무엇인가요?'",
+      options: [
+        { text: "기출 패턴을 철저히 분석해 문제 구조를 외웠기 때문입니다.", safe: true },
+        { text: "제 안경 렌즈에 정답과 풀이 과정이 실시간으로 떴습니다.", safe: false },
+        { text: "배터리 잔량이 10% 남아서 초고속 연산 모드를 켰습니다.", safe: false }
+      ]
+    },
+    {
+      q: "MC: '시험 도중 안경을 계속 만지작거리시던데, 특별한 이유라도?'",
+      options: [
+        { text: "AI 카메라 초점이 흔들려서 재부팅 버튼을 누르느라 그랬습니다.", safe: false },
+        { text: "고도의 집중을 할 때마다 안경테를 고쳐 쓰는 오랜 습관입니다.", safe: true },
+        { text: "감독관님 시야에서 투명 위장 모드를 활성화하는 중이었습니다.", safe: false }
+      ]
+    },
+    {
+      q: "MC: '전국 수험생들에게 마지막으로 전하고 싶은 공부 팁이 있다면?'",
+      options: [
+        { text: "공부할 시간에 돈 모아서 최신형 스마트 글래스를 사세요.", safe: false },
+        { text: "자신만의 오답노트와 실전 시간 배분 연습이 가장 중요합니다.", safe: true },
+        { text: "교복 안주머니에 예비 배터리를 꼭 챙겨 들어가세요.", safe: false }
+      ]
+    }
+  ];
+
+  const QUESTIONS = [
+    "미적분 킬러 문항 핵심 조건 추출 중...",
+    "비문학 지문 논리 구조 고속 스캔 중...",
+    "영어 빈칸 추론 문맥 대조 분석 중...",
+    "물리 역학 에너지 보존 방정식 계산 중...",
+    "한국사 연표 및 사료 키워드 매칭 중...",
+    "OMR 답안 마킹 최종 무결성 검증 중..."
+  ];
+
+  const HIDE_SPOTS = [
+    "🧥 교복 안주머니",
+    "📖 필통 지우개 밑",
+    "🧢 책상 서랍 구석",
+    "🧣 목도리 안쪽"
+  ];
+
+  // 기본 상태 생성기
+  function getDefaultState() {
+    const stocks = {};
+    BOOKS.forEach(b => stocks[b.id] = 0);
+    const bldCounts = {};
+    BUILDINGS.forEach(b => bldCounts[b.id] = 0);
+    return {
+      money: 3000,
+      fame: 0,
+      equippedId: 0,
+      ownedGlasses: [0],
+      autoOwned: false,
+      autoEnabled: false,
+      stocks,
+      buildings: bldCounts,
+      sound: true,
+      tvAvailable: false,
+      nextTvFame: 300
+    };
+  }
+
+  let state = getDefaultState();
+  let examRunning = false;
+  let examProgress = 0;
+  let inspectTriggered = false;
+  let inspectTriggerPct = 50;
+  let inspectActive = false;
+  let inspectTimer = null;
+  let currentTvInterview = null;
+  let toastTimeout = null;
+
+  // 저장 & 불러오기
+  function saveGame(manual = false) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      if (manual) showMiniToast("💾 게임 진행 상황이 저장되었습니다.");
+    } catch (e) {}
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = Object.assign(getDefaultState(), parsed);
+        AudioSys.enabled = state.sound;
+      }
+    } catch (e) {}
+  }
+
+  function hardReset() {
+    if (!confirm("정말 모든 자금, 명성, 안경, 건물, 책 데이터를 초기화하시겠습니까?")) return;
+    localStorage.removeItem(SAVE_KEY);
+    state = getDefaultState();
+    examRunning = false;
+    examProgress = 0;
+    inspectActive = false;
+    document.getElementById("inspectOverlay").classList.remove("active");
+    document.getElementById("tvOverlay").classList.remove("active");
+    closeSettings();
+    renderAll();
+    showMiniToast("🔄 게임이 처음 상태로 초기화되었습니다.");
+  }
+
+  function formatWon(n) {
+    return "₩" + Math.floor(n).toLocaleString();
+  }
+
+  function showMiniToast(msg) {
+    const el = document.getElementById("miniToast");
+    el.textContent = msg;
+    el.classList.add("active");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove("active"), 2200);
+  }
+
+  function goSec(id) {
+    document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+  }
+
+  function getEquipped() {
+    return GLASSES.find(g => g.id === state.equippedId) || GLASSES[0];
+  }
+
+  function getExamReward() {
+    const g = getEquipped();
+    const fameMult = 1 + Math.log10(state.fame + 1) * 0.45;
+    return Math.floor(4000 * g.mult * fameMult);
+  }
+
+  function getSalesMultiplier() {
+    let bonus = 1.0;
+    BUILDINGS.forEach(b => {
+      bonus += (state.buildings[b.id] || 0) * b.salesBoost;
+    });
+    return bonus;
+  }
+
+  function getPassiveIncome() {
+    let sum = 0;
+    BUILDINGS.forEach(b => {
+      sum += (state.buildings[b.id] || 0) * b.passive;
+    });
+    return sum;
+  }
+
+  // 시험 진행 로직 (수동 클릭 + 오토 스캔)
+  function handleExamClick(e) {
+    if (inspectActive) return;
+    AudioSys.play("click");
+
+    if (!examRunning) {
+      startExamSession();
+      if (e) spawnFX(e.clientX, e.clientY, "스캔 시작!", "#38bdf8");
+      return;
+    }
+
+    const g = getEquipped();
+    advanceExam(g.clickPower, e ? e.clientX : window.innerWidth / 2, e ? e.clientY : 260);
+  }
+
+  function startExamSession() {
+    examRunning = true;
+    examProgress = 0;
+    inspectTriggered = false;
+    inspectTriggerPct = Math.floor(Math.random() * 40) + 30;
+    updateExamUI();
+  }
+
+  function advanceExam(amount, fxX, fxY) {
+    if (!examRunning || inspectActive) return;
+    examProgress = Math.min(100, examProgress + amount);
+    if (fxX && fxY) {
+      spawnFX(fxX, fxY, `+${Math.round(amount)}%`, "#38bdf8");
+    }
+
+    // 불시 검사 체크 (75% 확률)
+    if (!inspectTriggered && examProgress >= inspectTriggerPct && examProgress < 98) {
+      inspectTriggered = true;
+      if (Math.random() < 0.75) {
+        triggerInspection();
+        updateExamUI();
+        return;
+      }
+    }
+
+    if (examProgress >= 100) {
+      completeExam(true);
+    } else {
+      updateExamUI();
+    }
+  }
+
+  function completeExam(success) {
+    examRunning = false;
+    examProgress = 0;
+
+    if (success) {
+      const reward = getExamReward();
+      const fameGain = Math.max(2, Math.floor(2 * getEquipped().mult * 0.5));
+      state.money += reward;
+      state.fame += fameGain;
+      AudioSys.play("win");
+      spawnFX(window.innerWidth / 2, 220, `+${formatWon(reward)}`, "#10b981");
+      showMiniToast(`🎉 시험 만점! ${formatWon(reward)} & 명성 ★${fameGain} 획득`);
+      checkTvTrigger();
+    } else {
+      AudioSys.play("alarm");
+      document.getElementById("appRoot").classList.add("screen-shake");
+      setTimeout(() => document.getElementById("appRoot").classList.remove("screen-shake"), 360);
+    }
+
+    updateExamUI();
+    renderHeader();
+    renderBooks();
+    saveGame();
+  }
+
+  // 감독관 불시 검사 이벤트
+  function triggerInspection() {
+    inspectActive = true;
+    AudioSys.play("alarm");
+
+    const overlay = document.getElementById("inspectOverlay");
+    const grid = document.getElementById("hideSpotsGrid");
+    const bar = document.getElementById("inspectBar");
+    overlay.classList.add("active");
+    grid.innerHTML = "";
+
+    const target = Math.floor(Math.random() * HIDE_SPOTS.length);
+    HIDE_SPOTS.forEach((spot, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "hide-spot" + (idx === target ? " target" : "");
+      btn.textContent = idx === target ? `👉 ${spot}` : spot;
+      btn.onclick = () => resolveInspection(idx === target);
+      grid.appendChild(btn);
+    });
+
+    const g = getEquipped();
+    const limit = (1.8 + g.stealth) * 1000;
+    let left = limit;
+    bar.style.width = "100%";
+
+    inspectTimer = setInterval(() => {
+      left -= 50;
+      bar.style.width = Math.max(0, (left / limit) * 100) + "%";
+      if (left <= 0) resolveInspection(false);
+    }, 50);
+  }
+
+  function resolveInspection(escaped) {
+    if (!inspectActive) return;
+    clearInterval(inspectTimer);
+    inspectActive = false;
+    document.getElementById("inspectOverlay").classList.remove("active");
+
+    if (escaped) {
+      AudioSys.play("click");
+      showMiniToast("😮‍💨 휴! 감독관의 눈을 피해 완벽히 숨겼습니다!");
+    } else {
+      const fine = Math.min(state.money, Math.floor(getExamReward() * 0.65));
+      state.money -= fine;
+      showMiniToast(`🚨 적발됨! 시험 무효 & 벌금 ${formatWon(fine)} 차감`);
+      completeExam(false);
+    }
+  }
+
+  // 언론/방송 출연 이벤트
+  function checkTvTrigger() {
+    if (!state.tvAvailable && state.fame >= state.nextTvFame) {
+      state.tvAvailable = true;
+      state.nextTvFame = Math.floor(state.nextTvFame * 2.4) + 500;
+      document.getElementById("tvBanner").classList.add("show");
+      AudioSys.play("win");
+      showMiniToast("📺 방송국에서 생방송 출연 제의가 왔습니다!");
+    }
+  }
+
+  function openTvEvent() {
+    if (!state.tvAvailable) return;
+    currentTvInterview = TV_INTERVIEWS[Math.floor(Math.random() * TV_INTERVIEWS.length)];
+    document.getElementById("tvQuestionText").textContent = currentTvInterview.q;
+
+    const box = document.getElementById("tvChoicesBox");
+    box.innerHTML = "";
+
+    // 선택지 섞기
+    const shuffled = [...currentTvInterview.options].sort(() => Math.random() - 0.5);
+    shuffled.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "tv-choice";
+      btn.textContent = "💬 " + opt.text;
+      btn.onclick = () => answerTv(opt.safe);
+      box.appendChild(btn);
+    });
+
+    document.getElementById("tvOverlay").classList.add("active");
+  }
+
+  function closeTvEvent() {
+    document.getElementById("tvOverlay").classList.remove("active");
+  }
+
+  function answerTv(isSafe) {
+    document.getElementById("tvOverlay").classList.remove("active");
+    state.tvAvailable = false;
+    document.getElementById("tvBanner").classList.remove("show");
+
+    if (isSafe) {
+      state.money += 1000000;
+      state.fame += 10000;
+      AudioSys.play("win");
+      spawnFX(window.innerWidth / 2, 200, "+₩1,000,000 & ★10,000!", "#f59e0b");
+      showMiniToast("🏆 생방송 인터뷰 대성공! ₩1,000,000 + 명성 ★10,000!");
+      renderAll();
+      saveGame();
+    } else {
+      AudioSys.play("alarm");
+      alert("🚨 생방송 도중 AI 안경 사용 사실을 실토해 전국에 생중계되었습니다!\n모든 재산과 명성을 몰수당하고 처음부터 다시 시작합니다.");
+      localStorage.removeItem(SAVE_KEY);
+      state = getDefaultState();
+      examRunning = false;
+      examProgress = 0;
+      renderAll();
+    }
+  }
+
+  // 구매 및 집필 액션
+  function buyOrEquipGlasses(id, e) {
+    const g = GLASSES.find(x => x.id === id);
+    if (!g) return;
+    if (state.ownedGlasses.includes(id)) {
+      state.equippedId = id;
+      AudioSys.play("click");
+      showMiniToast(`👓 '${g.name}' 장착 완료!`);
+    } else {
+      if (state.money < g.price) return;
+      state.money -= g.price;
+      state.ownedGlasses.push(id);
+      state.equippedId = id;
+      AudioSys.play("coin");
+      if (e) spawnFX(e.clientX, e.clientY, "업그레이드!", "#3b82f6");
+      showMiniToast(`🕶️ '${g.name}' 구매 및 장착!`);
+    }
+    renderAll();
+    saveGame();
+  }
+
+  function buyBuilding(id, e) {
+    const b = BUILDINGS.find(x => x.id === id);
+    if (!b) return;
+    const count = state.buildings[id] || 0;
+    const price = Math.floor(b.baseCost * Math.pow(1.38, count));
+    if (state.money < price) return;
+
+    state.money -= price;
+    state.buildings[id] = count + 1;
+    AudioSys.play("coin");
+    if (e) spawnFX(e.clientX, e.clientY, "+건물 매입", "#8b5cf6");
+    showMiniToast(`🏢 '${b.name}' ${count + 1}호점 매입 완료!`);
+    renderAll();
+    saveGame();
+  }
+
+  function writeBook(id, amount, e) {
+    const b = BOOKS.find(x => x.id === id);
+    if (!b) return;
+    const totalCost = b.cost * amount;
+    if (state.money < totalCost) return;
+
+    state.money -= totalCost;
+    state.stocks[id] = (state.stocks[id] || 0) + amount;
+    AudioSys.play("click");
+    if (e) spawnFX(e.clientX, e.clientY, `+${amount}권 집필`, "#8b5cf6");
+    renderHeader();
+    renderBooks();
+    saveGame();
+  }
+
+  function buyAutoModule() {
+    const cost = 65000;
+    if (state.money < cost || state.autoOwned) return;
+    state.money -= cost;
+    state.autoOwned = true;
+    state.autoEnabled = true;
+    AudioSys.play("win");
+    showMiniToast("🤖 AI 오토 스캔 모듈 가동 시작!");
+    renderAll();
+    saveGame();
+  }
+
+  function toggleAutoModule() {
+    if (!state.autoOwned) return;
+    state.autoEnabled = !state.autoEnabled;
+    AudioSys.play("click");
+    updateExamUI();
+    saveGame();
+  }
+
+  // 설정 모달
+  function openSettings() {
+    document.getElementById("soundToggleBtn").textContent = state.sound ? "🔊 효과음: 켜짐" : "🔇 효과음: 꺼짐";
+    document.getElementById("settingsOverlay").classList.add("active");
+  }
+  function closeSettings() {
+    document.getElementById("settingsOverlay").classList.remove("active");
+  }
+  function toggleSound() {
+    state.sound = !state.sound;
+    AudioSys.enabled = state.sound;
+    document.getElementById("soundToggleBtn").textContent = state.sound ? "🔊 효과음: 켜짐" : "🔇 효과음: 꺼짐";
+    saveGame();
+  }
+
+  // 렌더링 함수들
+  function renderHeader() {
+    document.getElementById("moneyText").textContent = formatWon(state.money);
+    document.getElementById("fameText").textContent = "★ " + state.fame.toLocaleString();
+    document.getElementById("equippedLabel").textContent = getEquipped().name;
+    document.getElementById("rewardPreview").textContent = "합격 보상: " + formatWon(getExamReward());
+    document.getElementById("tvBanner").classList.toggle("show", state.tvAvailable);
+  }
+
+  function updateExamUI() {
+    const btn = document.getElementById("examActionBtn");
+    const qEl = document.getElementById("examQuestion");
+    const bar = document.getElementById("examBar");
+    const pct = document.getElementById("examPctText");
+    const stage = document.getElementById("examStageName");
+
+    stage.textContent = `${getEquipped().name} (배율 x${getEquipped().mult})`;
+    bar.style.width = examProgress + "%";
+    pct.textContent = Math.floor(examProgress) + "%";
+
+    if (examRunning) {
+      btn.className = "btn btn-solve";
+      btn.textContent = "⚡ 문제 풀기 클릭! (연타해서 스캔)";
+      const idx = Math.min(QUESTIONS.length - 1, Math.floor((examProgress / 100) * QUESTIONS.length));
+      qEl.textContent = QUESTIONS[idx];
+    } else {
+      btn.className = "btn btn-primary";
+      btn.textContent = "🚀 AI 안경으로 시험 응시하기";
+      qEl.textContent = "시험 응시 버튼을 눌러 시작하세요";
+    }
+
+    const autoArea = document.getElementById("autoBtnArea");
+    if (!state.autoOwned) {
+      const canBuy = state.money >= 65000;
+      autoArea.innerHTML = `<button class="btn btn-sm btn-purple" ${canBuy ? "" : "disabled"} onclick="buyAutoModule()">구매 (₩65,000)</button>`;
+    } else {
+      autoArea.innerHTML = `<button class="btn btn-sm ${state.autoEnabled ? "btn-solve" : "btn-dark"}" onclick="toggleAutoModule()">${state.autoEnabled ? "자동 ON" : "자동 OFF"}</button>`;
+    }
+  }
+
+  function renderGlasses() {
+    const list = document.getElementById("glassesList");
+    list.innerHTML = "";
+    GLASSES.forEach(g => {
+      const owned = state.ownedGlasses.includes(g.id);
+      const eq = state.equippedId === g.id;
+      let btn = "";
+      if (eq) btn = `<button class="btn btn-sm" style="background:#10b981;color:white;" disabled>장착중</button>`;
+      else if (owned) btn = `<button class="btn btn-sm btn-dark" onclick="buyOrEquipGlasses(${g.id}, event)">장착</button>`;
+      else btn = `<button class="btn btn-sm btn-primary" ${state.money >= g.price ? "" : "disabled"} onclick="buyOrEquipGlasses(${g.id}, event)">${formatWon(g.price)}</button>`;
+
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <div class="item-info">
+          <div class="item-title">${g.name}</div>
+          <div class="item-desc">${g.desc}</div>
+          <div class="item-stat">보상 x${g.mult} · 클릭당 +${g.clickPower}% · 은신 +${g.stealth}초</div>
+        </div>
+        <div>${btn}</div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function renderBuildings() {
+    const list = document.getElementById("buildingsList");
+    list.innerHTML = "";
+    BUILDINGS.forEach(b => {
+      const cnt = state.buildings[b.id] || 0;
+      const price = Math.floor(b.baseCost * Math.pow(1.38, cnt));
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <div class="item-info">
+          <div class="item-title">${b.name} <span class="badge">${cnt}개 보유</span></div>
+          <div class="item-desc">${b.desc}</div>
+          <div class="item-stat">패시브 +${formatWon(b.passive)}/2초 · 판매량 +${Math.round(b.salesBoost * 100)}%</div>
+        </div>
+        <div>
+          <button class="btn btn-sm btn-purple" ${state.money >= price ? "" : "disabled"} onclick="buyBuilding('${b.id}', event)">
+            ${formatWon(price)}
+          </button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function renderBooks() {
+    const list = document.getElementById("booksList");
+    list.innerHTML = "";
+    const salesMult = getSalesMultiplier();
+
+    BOOKS.forEach(b => {
+      const unlocked = state.fame >= b.reqFame;
+      const div = document.createElement("div");
+      div.className = "item";
+
+      if (!unlocked) {
+        div.style.opacity = "0.6";
+        div.innerHTML = `
+          <div class="item-info">
+            <div class="item-title">🔒 ${b.title}</div>
+            <div class="item-desc">해금 조건: 명성 ★ ${b.reqFame.toLocaleString()}</div>
+          </div>
+        `;
+      } else {
+        const stock = state.stocks[b.id] || 0;
+        const estSell = Math.max(1, Math.floor(b.demand * salesMult));
+        div.innerHTML = `
+          <div class="item-info">
+            <div class="item-title">📘 ${b.title} <span class="badge badge-hot">인기도 🔥Lv.${b.demand}</span></div>
+            <div class="item-desc">${b.desc}</div>
+            <div class="item-stat">정가 ${formatWon(b.price)} · 회당 최대 ${estSell}권 자동판매 (+★${b.fame}/권)</div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+            <span class="badge">재고: ${stock.toLocaleString()}권</span>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-sm btn-amber" ${state.money >= b.cost ? "" : "disabled"} onclick="writeBook('${b.id}', 1, event)">
+                +1권 (${formatWon(b.cost)})
+              </button>
+              <button class="btn btn-sm btn-dark" ${state.money >= b.cost * 10 ? "" : "disabled"} onclick="writeBook('${b.id}', 10, event)">
+                +10권
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      list.appendChild(div);
+    });
+  }
+
+  function renderAll() {
+    renderHeader();
+    updateExamUI();
+    renderGlasses();
+    renderBuildings();
+    renderBooks();
+  }
+
+  // 게임 루프 1: 오토 스캔 진행 (0.35초마다)
+  setInterval(() => {
+    if (inspectActive) return;
+    if (state.autoOwned && state.autoEnabled) {
+      if (!examRunning) {
+        startExamSession();
+      } else {
+        advanceExam(6.5);
+      }
+    }
+  }, 350);
+
+  // 게임 루프 2: 비법서 재고 자동 판매 & 건물 패시브 수익 (2초마다)
+  setInterval(() => {
+    let earnedMoney = getPassiveIncome();
+    let earnedFame = 0;
+    let soldBooks = 0;
+    const salesMult = getSalesMultiplier();
+
+    BOOKS.forEach(b => {
+      const stock = state.stocks[b.id] || 0;
+      if (stock > 0) {
+        // 비싸고 인기도가 높은 책일수록 한 번에 더 많은 부수가 팔림
+        const maxBatch = Math.max(1, Math.floor(b.demand * salesMult));
+        const sold = Math.min(stock, maxBatch);
+        state.stocks[b.id] -= sold;
+        earnedMoney += sold * b.price;
+        earnedFame += sold * b.fame;
+        soldBooks += sold;
+      }
+    });
+
+    if (earnedMoney > 0 || earnedFame > 0) {
+      state.money += earnedMoney;
+      state.fame += earnedFame;
+      if (soldBooks > 0) {
+        AudioSys.play("coin");
+        showMiniToast(`📚 비법서 ${soldBooks}권 판매! +${formatWon(earnedMoney)} (★+${earnedFame})`);
+      }
+      checkTvTrigger();
+      renderHeader();
+      renderBooks();
+      renderGlasses();
+      renderBuildings();
+    }
+  }, 2000);
+
+  // 게임 루프 3: 자동 저장 (10초마다)
+  setInterval(() => saveGame(false), 10000);
+
+  // 시작 초기화
+  loadGame();
+  renderAll();
+</script>
+</body>
+</html>
